@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri & Pencarian 20 Pahlawan Nasional</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #991b1b;
+            --primary-light: #ef4444;
+            --bg-main: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem 1rem 4rem 1rem;
+        }
+
+        header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3rem auto;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            background: linear-gradient(to right, #ffffff, #fca5a5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+            margin-bottom: 2rem;
+        }
+
+        /* Komponen Kolom Pencarian Modern */
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.1rem 1.5rem 1.1rem 3.5rem;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            color: white;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-light);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.15);
+        }
+
+        /* Ikon Kaca Pembesar Simpel */
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        /* Tata Letak Grid Kartu */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Kartu Pahlawan Modern */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Efek Hover Kartu */
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(239, 68, 68, 0.3);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.5);
+        }
+
+        /* Animasi saat dicari/disaring */
+        .card.hidden {
+            display: none;
+        }
+
+        .card-avatar {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .card h4 {
+            font-size: 0.85rem;
+            color: var(--primary-light);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            flex-grow: 1; /* Supaya tinggi teks sama rata */
+        }
+
+        .btn-read {
+            background: white;
+            color: #0f172a;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .btn-read {
+            background: var(--primary-light);
+            color: white;
+            box-shadow: 0 8px 16px rgba(239, 68, 68, 0.25);
+        }
+
+        /* Status jika pencarian tidak ditemukan */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 1rem;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            display: none;
+        }
+
+        /* Pop-up Modal Modern */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            padding: 1.5rem;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 24px;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .close-modal:hover { color: white; }
+
+        .modal-content h3 {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-content p {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: #94a3b8;
+            text-align: justify;
+            font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pahlawan Nasional</h1>
+        <p>Jelajahi dan pelajari kisah perjuangan pahlawan bangsa Indonesia.</p>
+        
+        <div class="search-container">
+            <span class="search-icon">&#128269;</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Cari nama pahlawan di sini...">
+        </div>
+    </header>
+
+    <div class="grid-container" id="gridContainer">
+        <div class="no-results" id="noResults">Pahlawan yang kamu cari tidak ditemukan.</div>
+        </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3 id="modalTitle">Nama Pahlawan</h3>
+            <p id="modalText">Kisah lengkap pahlawan...</p>
+        </div>
+    </div>
+
+    <script>
+        // Database 20 Pahlawan Nasional Indonesia
+        const heroes = [
+            { name: "Soekarno", initial: "S", period: "1901 - 1970", short: "Proklamator kemerdekaan sekaligus Presiden pertama Republik Indonesia.", full: "Ir. Soekarno adalah tokoh sentral perjuangan kemerdekaan. Bersama Mohammad Hatta, beliau memproklamasikan kemerdekaan Indonesia pada 17 Agustus 1945. Beliau mencetuskan dasar negara Pancasila dan dikenal global karena kemampuan diplomasinya serta orasinya yang membakar semangat rakyat melawan kolonialisme." },
+            { name: "Mohammad Hatta", initial: "H", period: "1902 - 1980", short: "Wakil Presiden pertama RI, diplomat ulung, dan Bapak Koperasi Indonesia.", full: "Drs. Mohammad Hatta adalah pemikir besar, ekonom, dan negarawan teladan. Beliau aktif berjuang sejak masa kuliah di Belanda. Selain mendampingi Soekarno saat proklamasi, Bung Hatta sangat gigih membangun fondasi ekonomi kerakyatan Indonesia melalui penguatan gerakan koperasi." },
+            { name: "Jenderal Sudirman", initial: "Sud", period: "1916 - 1950", short: "Panglima Besar TNI pertama yang legendaris memimpin perang gerilya.", full: "Jenderal Sudirman adalah simbol keteguhan hati. Meskipun menderita penyakit paru-paru parah, beliau menolak menyerah pada Belanda dan memilih ditandu memimpin pasukan masuk-keluar hutan demi mempertahankan kemerdekaan Indonesia lewat taktik gerilya yang tak tertebak." },
+            { name: "R.A. Kartini", initial: "K", period: "1879 - 1904", short: "Pelopor kebangkitan emansipasi, hak pendidikan, dan kesetaraan wanita.", full: "Raden Adjeng Kartini berjuang mendobrak adat kuno feodal demi memberikan hak pendidikan yang layak bagi perempuan bumiputera. Kumpulan surat-surat visionernya yang dibukukan dengan judul 'Habis Gelap Terbitlah Terang' sukses menginspirasi pergerakan modern perempuan Nusantara." },
+            { name: "Pangeran Diponegoro", initial: "D", period: "1785 - 1855", short: "Pemimpin Perang Jawa terbesar yang menguras habis kas militer Belanda.", full: "Pangeran Diponegoro memimpin Perang Jawa (1825-1830) yang dipicu oleh kesewenang-wenangan penjajah atas tanah leluhurnya. Perlawanan gigih ini tercatat sebagai salah satu pertempuran paling berdarah dan menguras biaya terbesar sepanjang sejarah kolonialisme Belanda di Indonesia." },
+            { name: "Cut Nyak Dhien", initial: "CND", period: "1848 - 1908", short: "Pahlawan wanita tangguh yang memimpin pasukan gerilya di hutan Aceh.", full: "Setelah suaminya gugur, Cut Nyak Dhien mengambil alih komando pasukan garis depan untuk melawan invasi Belanda di Aceh. Beliau terus bergerilya di dalam hutan belantara selama bertahun-tahun demi kehormatan tanah airnya meskipun kondisi fisik dan penglihatannya mulai memburuk." },
+            { name: "Ki Hajar Dewantara", initial: "KHD", period: "1889 - 1959", short: "Bapak Pendidikan Nasional dan pendiri lembaga pendidikan Taman Siswa.", full: "Lahir dengan nama Raden Mas Soewardi Soerjaningrat, beliau mendirikan sekolah Taman Siswa untuk memberikan hak belajar bagi rakyat jelata. Semboyan pendidikan ciptaannya, 'Ing Ngarso Sung Tulodo, Ing Madyo Mangun Karso, Tut Wuri Handayani', abadi menjadi pilar pendidikan Indonesia." },
+            { name: "Tuanku Imam Bonjol", initial: "IB", period: "1772 - 1864", short: "Pemimpin pergerakan kaum Padri di Sumatra Barat melawan kolonial.", full: "Peto Syarif atau Tuanku Imam Bonjol memimpin perlawanan bersenjata dalam Perang Padri (1821-1837). Beliau berhasil menyatukan kaum adat dan kaum ulama untuk bersama-sama mengusir penjajah Belanda sebelum akhirnya ditangkap lewat siasat licik musuh lalu diasingkan." },
+            { name: "Pattimura", initial: "P", period: "1783 - 1817", short: "Pemimpin pemberontakan rakyat Maluku yang berhasil merebut benteng VOC.", full: "Kapitanamp;nbsp;Pattimura (Thomas Matulessy) memimpin perlawanan massal menentang kembalinya kekuasaan Belanda di Maluku yang menindas lewat kerja paksa. Beliau sukses merebut Benteng Duurstede peninggalan VOC sebelum akhirnya dikhianati dan dijatuhi hukuman gantung." },
+            { name: "Sultan Hasanuddin", initial: "H", period: "1631 - 1670", short: "Penguasa Kerajaan Gowa yang dijuluki Ayam Jantan dari Timur.", full: "Sultan Hasanuddin berjuang dengan berani mempertahankan jalur perdagangan rempah-rempah internasional di kawasan Indonesia Timur dari monopoli dagang VOC yang kejam. Karena keberanian tak kenal takut di medan perang, pihak Belanda menjulukinya 'Ayam Jantan dari Timur'." },
+            { name: "Bung Tomo", initial: "BT", period: "1920 - 1981", short: "Orator ulung yang membakar keberanian arek Surabaya pada 10 November.", full: "Sutomo atau Bung Tomo terkenal luas berkat pidato berapi-apinya di stasiun radio yang berhasil menggerakkan semangat ribuan pemuda untuk melawan pasukan Sekutu yang bersenjata modern pada pertempuran epik 10 November 1945 di Surabaya." },
+            { name: "Martha Christina Tiahahu", initial: "M", period: "1800 - 1818", short: "Pejuang remaja perempuan pemberani dari tanah Maluku.", full: "Martha Christina Tiahahu adalah gadis remaja yang mendampingi ayahnya memimpin pasukan perang di Maluku. Di usianya yang masih belia, ia terkenal sangat berani ikut memegang tombak dan turun langsung ke barisan depan pertempuran melawan tentara Belanda." },
+            { name: "Mohammad Yamin", initial: "MY", period: "1903 - 1962", short: "Pelopor Kongres Sumpah Pemuda dan salah satu perumus dasar konstitusi.", full: "Prof. Mr. Mohammad Yamin adalah sastrawan, sejarawan, dan pakar hukum. Beliau berperan besar dalam menyusun teks Sumpah Pemuda 1928 serta ikut merancang naskah dasar negara RI dan pembukaan UUD 1945 di dalam badan BPUPKI." },
+            { name: "I Gusti Ngurah Rai", initial: "NR", period: "1917 - 1946", short: "Pemimpin pertempuran Puputan Margarana di pulau Bali.", full: "Letkol I Gusti Ngurah Rai memimpin pasukan Ciung Wanara bertempur habis-habisan (Puputan) melawan tentara Belanda di Desa Marga, Bali. Istilah 'Puputan' bermakna bertarung sampai tetes darah terakhir demi mempertahankan kedaulatan dan kehormatan wilayah." },
+            { name: "Dewi Sartika", initial: "DS", period: "1884 - 1947", short: "Tokoh perempuan perintis pendidikan pertama dari tanah Pasundan.", full: "Raden Dewi Sartika mendirikan 'Sakola Istri' di Bandung, yang menjadi sekolah pertama khusus kaum perempuan di tanah Sunda. Beliau mengajar agar kaum hawa memiliki keterampilan hidup mandiri, berdikari, serta kemampuan membaca-menulis." },
+            { name: "Tan Malaka", initial: "TM", period: "1897 - 1949", short: "Pemikir revolusioner pencetus pertama konsep Republik Indonesia.", full: "Tan Malaka adalah pemikir tajam yang pertama kali menggagas konsep negara 'Republik Indonesia' lewat bukunya Naar de Republiek pada 1925, jauh sebelum proklamasi. Ia hidup berpindah negara secara sembunyi-sembunyi demi menghindari kejaran intelijen dunia." },
+            { name: "Sultan Agung", initial: "SA", period: "1593 - 1645", short: "Raja Mataram Islam terbesar yang menyerang markas utama VOC di Batavia.", full: "Sultan Agung Hanyokrokusumo adalah penguasa Mataram yang gigih menyatukan Nusantara dan menolak keras monopoli VOC. Beliau memimpin invasi militer berskala besar dengan mengepung benteng utama VOC di Batavia pada tahun 1628 dan 1629." },
+            { name: "Frans Kaisiepo", initial: "FK", period: "1921 - 1979", short: "Pahlawan nasional garis depan integrasi wilayah Papua ke Indonesia.", full: "Frans Kaisiepo terlibat aktif dalam menyuarakan penyatuan wilayah Papua ke pangkuan NKRI sejak Konferensi Malino 1946. Beliau mempopulerkan istilah akronim 'IRIAN' (Ikut Republik Indonesia Anti Nederland) yang kemudian resmi menjadi nama provinsi tersebut." },
+            { name: "Achmad Yani", initial: "AY", period: "1922 - 1965", short: "Jenderal TNI Angkatan Darat yang gugur sebagai Pahlawan Revolusi.", full: "Jenderal Anumerta Achmad Yani merupakan petinggi militer berprestasi tinggi yang memimpin penumpasan berbagai pemberontakan separatis di daerah. Beliau gugur sebagai salah satu martir pahlawan revolusi dalam peristiwa nasional G30S/PKI." },
+            { name: "Agus Salim", initial: "AS", period: "1884 - 1954", short: "Diplomat jenius legendaris yang menguasai banyak bahasa asing dunia.", full: "Haji Agus Salim, mendapat julukan 'The Grand Old Man', merupakan diplomat ulung yang menguasai lebih dari 7 bahasa internasional. Berkat taktik diplomasinya yang cerdas, kedaulatan kemerdekaan Indonesia sukses mendapat pengakuan resmi dari negara-negara Arab." }
+        ];
+
+        const gridContainer = document.getElementById('gridContainer');
+        const searchInput = document.getElementById('searchInput');
+        const noResults = document.getElementById('noResults');
+        const modal = document.getElementById('modal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+
+        // 1. Render seluruh kartu pahlawan ke Grid saat web dibuka
+        heroes.forEach((hero, index) => {
+            const card = document.createElement('div');
+            card.classList.add('card');
+            // Menyimpan nama pahlawan di atribut kustom untuk mempermudah pencarian
+            card.setAttribute('data-name', hero.name.toLowerCase());
+            
+            card.innerHTML = `
+                <div class="card-avatar">${hero.initial}</div>
+                <h2>${hero.name}</h2>
+                <h4>${hero.period}</h4>
+                <p>${hero.short}</p>
+                <button class="btn-read" onclick="openHeroModal(${index})">Baca Selengkapnya</button>
+            `;
+            gridContainer.appendChild(card);
+        });
+
+        // 2. Logika Kolom Pencarian Otomatis (Real-time Search)
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.card');
+            let foundCount = 0;
+
+            cards.forEach(card => {
+                const heroName = card.getAttribute('data-name');
+                
+                // Jika nama pahlawan mengandung keyword yang diketik
+                if (heroName.includes(keyword)) {
+                    card.classList.remove('hidden');
+                    foundCount++;
+                } else {
+                    card.setAttribute('class', 'card hidden');
+                }
+            });
+
+            // Tampilkan pesan jika tidak ada pahlawan yang cocok
+            if (foundCount === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        });
+
+        // 3. Fungsi Tombol Baca Selengkapnya (Modal Pop-up)
+        function openHeroModal(index) {
+            modalTitle.innerText = heroes[index].name;
+            modalText.innerText = heroes[index].full;
+            modal.classList.add('active');
+        }
+
+        // 4. Tutup Modal Pop-up
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+
+        // Tutup modal jika user klik di luar area kotak cerita
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
